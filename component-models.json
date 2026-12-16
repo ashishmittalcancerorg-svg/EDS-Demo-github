@@ -1,0 +1,58 @@
+[
+  {
+    "id": "page-metadata",
+    "fields": [
+      {
+        "component": "text-input",
+        "valueType": "string",
+        "name": "jcr:title",
+        "label": "Title"
+      },
+      {
+        "component": "text-input",
+        "valueType": "string",
+        "name": "jcr:description",
+        "label": "Description"
+      }
+    ]
+  },
+  {
+    "id": "section",
+    "fields": [
+      {
+        "component": "text-input",
+        "name": "name",
+        "label": "Section Name",
+        "valueType": "string"
+      }
+    ]
+  },
+  {
+    "id": "fragment",
+    "fields": [
+      {
+        "component": "aem-content",
+        "name": "reference",
+        "label": "Reference"
+      }
+    ]
+  },
+  {
+    "id": "press-release-reference",
+    "fields": [
+      {
+        "component": "aem-content-fragment",
+        "name": "fragmentPath",
+        "label": "Press Release Content Fragment",
+        "valueType": "string",
+        "variationName": "contentFragmentVariation",
+        "validation": {
+          "rootPath": "/content/dam/acs/pressroom",
+          "allowedModels": [
+            "/conf/global/settings/dam/cfm/models/press-release"
+          ]
+        }
+      }
+    ]
+  }
+]

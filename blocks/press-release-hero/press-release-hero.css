@@ -1,0 +1,21 @@
+.press-release-hero {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 48px 24px 24px;
+}
+
+.press-release-hero h1 {
+  max-width: 20ch;
+  margin: 8px 0 16px;
+  line-height: 1.1;
+}
+
+.press-release-hero-date {
+  margin: 0;
+  font-weight: 600;
+}
+
+.press-release-hero-subtitle p {
+  margin-top: 0;
+  font-size: 1.25rem;
+}

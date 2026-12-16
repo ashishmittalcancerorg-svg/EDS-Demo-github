@@ -1,0 +1,17 @@
+.press-release-body,
+.press-release-summary {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 24px 24px;
+}
+
+.press-release-body > div,
+.press-release-summary > div {
+  max-width: 75ch;
+}
+
+.press-release-summary > div {
+  padding: 24px;
+  border-left: 6px solid #2746f8;
+  background: #f5f6fa;
+}

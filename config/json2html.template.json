@@ -1,0 +1,15 @@
+[
+  {
+    "path": "/pressroom/",
+    "endpoint": "https://author-p54452-e359990.adobeaemcloud.com/api/assets/acs/pressroom/{{id}}.json",
+    "regex": "/(?<=\\/pressroom\\/)(.+)$/",
+    "template": "/cf-templates/press-release.html",
+    "relativeURLPrefix": "https://publish-p54452-e359990.adobeaemcloud.com",
+    "headers": {
+      "Accept": "application/json"
+    },
+    "forwardHeaders": [
+      "Authorization"
+    ]
+  }
+]

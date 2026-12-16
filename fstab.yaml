@@ -1,0 +1,5 @@
+mountpoints:
+  /:
+    url: "https://author-p54452-e359990.adobeaemcloud.com/bin/franklin.delivery/acs/EDS-Demo/main"
+    type: "markup"
+    suffix: ".html"

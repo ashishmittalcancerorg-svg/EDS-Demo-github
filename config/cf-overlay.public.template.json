@@ -1,0 +1,19 @@
+{
+  "paths": {
+    "mappings": [
+      "/content/dam/acs/pressroom/:/pressroom/"
+    ],
+    "includes": [
+      "/content/dam/acs/pressroom/"
+    ]
+  },
+  "xwalk": {
+    "content-fragment-overlay": {
+      "/content/dam/acs/pressroom/**": {
+        "includes": [
+          "/conf/global/settings/dam/cfm/models/press-release"
+        ]
+      }
+    }
+  }
+}

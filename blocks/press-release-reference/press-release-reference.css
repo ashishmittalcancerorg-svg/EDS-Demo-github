@@ -1,0 +1,13 @@
+.press-release-reference {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.press-release-reference:not([data-aue-resource]) {
+  min-height: 80px;
+}
+
+.press-release-reference a {
+  color: #2746f8;
+}

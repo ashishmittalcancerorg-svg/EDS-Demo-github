@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <title>{{properties.elements.title.value}}</title>
+  <meta name="description" content="{{properties.elements.summary.value}}">
+</head>
+<body>
+  <header></header>
+  <main>
+    <div>
+      <article class="press-release-page">
+      <div class="press-release-hero">
+        <div>
+          <div>
+            {{#properties.elements.heroImage.value}}
+            <p>
+              <picture>
+                <img src="{{{properties.elements.heroImage.value}}}" alt="" loading="eager">
+              </picture>
+            </p>
+            {{/properties.elements.heroImage.value}}
+            <p class="press-release-hero-date">{{properties.elements.publishDate.value}}</p>
+            <h1>{{properties.elements.title.value}}</h1>
+            <div class="press-release-hero-subtitle">{{{properties.elements.subtitle.value}}}</div>
+          </div>
+        </div>
+      </div>
+
+      {{#properties.elements.summary.value}}
+      <div class="press-release-summary">
+        <div>
+          <div>
+            <p><strong>Key information</strong></p>
+            <p>{{properties.elements.summary.value}}</p>
+          </div>
+        </div>
+      </div>
+      {{/properties.elements.summary.value}}
+
+      <div class="press-release-body">
+        <div>
+          <div>{{{properties.elements.body.value}}}</div>
+        </div>
+        </div>
+      </article>
+    </div>
+  </main>
+  <footer></footer>
+</body>
+</html>
