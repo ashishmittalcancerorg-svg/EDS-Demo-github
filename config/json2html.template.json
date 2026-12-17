@@ -1,8 +1,8 @@
 [
   {
-    "path": "/pressroom/",
+    "path": "/pressroom-content/",
     "endpoint": "https://author-p54452-e359990.adobeaemcloud.com/api/assets/acs/pressroom/{{id}}.json",
-    "regex": "/(?<=\\/pressroom\\/)(.+)$/",
+    "regex": "/(?<=\\/pressroom-content\\/)(.+)$/",
     "template": "/cf-templates/press-release.html",
     "relativeURLPrefix": "https://publish-p54452-e359990.adobeaemcloud.com",
     "headers": {

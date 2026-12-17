@@ -28,19 +28,19 @@ Then open `http://127.0.0.1:3010/pressroom/living-alone`.
 
 The local server resolves the requested slug against `/content/dam/acs/pressroom/press-releases.json`, fetches the corresponding real Content Fragment through the AEM Assets API, applies the Mustache template, and serves the EDS CSS/JavaScript. By default it uses local AEM Author at `http://localhost:4502` with `admin/admin`.
 
-A Universal Editor proof-of-concept page is also included at:
+A Universal Editor composition page is also included at:
 
 ```text
 /content/acs/pressroom/universal-editor-living-alone
 ```
 
-Its `Press Release Reference` block uses an `aem-content-fragment` picker restricted to `/conf/global/settings/dam/cfm/models/press-release`. The block points to the `living-alone` Content Fragment. Preview the local UE-backed rendering at:
+Its `Press Release Reference` block uses an `aem-content-fragment` picker restricted to `/conf/global/settings/dam/cfm/models/press-release`. The block points to the `living-alone` Content Fragment. In cloud EDS, the referenced fragment is rendered through the JSON2HTML overlay under `/pressroom-content/`, and the block loads that same-origin HTML into the composition page. Preview the local UE-backed rendering at:
 
 ```text
 http://127.0.0.1:3010/pressroom/universal-editor-living-alone
 ```
 
-This demonstrates the composition-page pattern: Universal Editor selects the structured Content Fragment, while the local server resolves and renders it. In cloud EDS, this requires the AEM/XWalk page and Code Sync connection to be provisioned.
+This demonstrates the composition-page pattern: Universal Editor selects the structured Content Fragment, while EDS resolves and renders it without exposing AEM credentials in browser code.
 
 To render from a local AEM Publish instance instead:
 
@@ -71,13 +71,21 @@ npm.cmd run dev
 
 The local content server reads the JSON as Content Fragment data and applies `cf-templates/press-release.html`. The AEM CLI then serves the EDS blocks, scripts, and styles from this folder.
 
-## Cloud configuration templates
+## Cloud Content Fragment configuration
 
-- `config/cf-overlay.public.template.json` maps `/content/dam/acs/pressroom/` to `/pressroom/` and allowlists the press-release model.
+- `config/cf-overlay.public.template.json` maps AEM Sites pages to the public root, maps `/content/dam/acs/pressroom/` to the internal `/pressroom-content/` delivery path, and allowlists the press-release model.
 - `config/cf-overlay.content.template.json` configures the AEM content source and json2html overlay.
-- `config/json2html.template.json` maps `/pressroom/` URLs to Content Fragment JSON and the Mustache template.
+- `config/json2html.template.json` maps `/pressroom-content/` URLs to Content Fragment JSON and the Mustache template.
 
-These files are templates and must not be sent to Adobe Configuration Service unchanged. Confirm the final EDS GitHub repository identity and authentication with the AEM/EDS administrator. The current endpoint values target the cloud sandbox `p54452-e359990`.
+Apply `config/cf-overlay.public.template.json` to the site's `public.json` configuration and `config/cf-overlay.content.template.json` to its `content.json` configuration. Configure JSON2HTML by posting `config/json2html.template.json` to:
+
+```text
+https://json2html.adobeaem.workers.dev/config/ashishmittalcancerorg-svg/eds-demo-github/main
+```
+
+The JSON2HTML request requires `Authorization: token <admin-api-token>` and `Content-Type: application/json`. Do not commit the token.
+
+Preview or publish the Content Fragment before previewing or publishing the composition page. The fragment must be available at `/pressroom-content/<fragment-relative-path>` for the `Press Release Reference` block to load it.
 
 ## Production placement
 

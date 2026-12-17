@@ -1,13 +1,23 @@
+@import url("../press-release-hero/press-release-hero.css");
+@import url("../press-release-body/press-release-body.css");
+
 .press-release-reference {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 24px;
+  padding: 0;
 }
 
-.press-release-reference:not([data-aue-resource]) {
+.press-release-reference[aria-busy="true"] {
   min-height: 80px;
 }
 
 .press-release-reference a {
   color: #2746f8;
+}
+
+.press-release-reference-error {
+  margin: 0;
+  padding: 24px;
+  border-left: 6px solid #b50909;
+  background: #fff4f4;
 }

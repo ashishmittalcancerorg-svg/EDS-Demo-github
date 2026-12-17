@@ -1,9 +1,12 @@
 {
   "paths": {
     "mappings": [
-      "/content/dam/acs/pressroom/:/pressroom/"
+      "/content/acs/pressroom/:/",
+      "/content/acs/pressroom/index:/",
+      "/content/dam/acs/pressroom/:/pressroom-content/"
     ],
     "includes": [
+      "/content/acs/pressroom/",
       "/content/dam/acs/pressroom/"
     ]
   },
