@@ -34,13 +34,13 @@ A Universal Editor composition page is also included at:
 /content/acs/pressroom/universal-editor-living-alone
 ```
 
-Its `Press Release Reference` block uses an `aem-content-fragment` picker restricted to `/conf/global/settings/dam/cfm/models/press-release`. The block points to the `living-alone` Content Fragment. In cloud EDS, the referenced fragment is rendered through the JSON2HTML overlay under `/pressroom-content/`, and the block loads that same-origin HTML into the composition page. Preview the local UE-backed rendering at:
+Its `Press Release Reference` block uses an `aem-content-fragment` picker restricted to `/conf/global/settings/dam/cfm/models/press-release`. The block points to the `living-alone` Content Fragment. In cloud EDS, the block loads the published fragment through an anonymous AEM Publish persisted GraphQL query. Preview the local UE-backed rendering at:
 
 ```text
 http://127.0.0.1:3010/pressroom/universal-editor-living-alone
 ```
 
-This demonstrates the composition-page pattern: Universal Editor selects the structured Content Fragment, while EDS resolves and renders it without exposing AEM credentials in browser code.
+This demonstrates the composition-page pattern: Universal Editor selects the structured Content Fragment while the browser reads its published representation without exposing AEM credentials.
 
 To render from a local AEM Publish instance instead:
 
@@ -69,23 +69,25 @@ $env:PRESS_RELEASE_CF_SOURCE = 'fixture'
 npm.cmd run dev
 ```
 
-The local content server reads the JSON as Content Fragment data and applies `cf-templates/press-release.html`. The AEM CLI then serves the EDS blocks, scripts, and styles from this folder.
+The local content server reads the JSON as Content Fragment data and applies `cf-templates/press-release-page.html`. The AEM CLI then serves the EDS blocks, scripts, and styles from this folder.
 
-## Cloud Content Fragment configuration
+## Cloud GraphQL configuration
 
-- `config/cf-overlay.public.template.json` maps AEM Sites pages to the public root, maps `/content/dam/acs/pressroom/` to the internal `/pressroom-content/` delivery path, and allowlists the press-release model.
-- `config/cf-overlay.content.template.json` configures the AEM content source and json2html overlay.
-- `config/json2html.template.json` maps `/pressroom-content/` URLs to Content Fragment JSON and the Mustache template.
+- `config/public.template.json` maps AEM Sites pages to the public root.
+- `config/content.template.json` configures the AEM content source.
+- `config/press-release-by-path.graphql` defines the persisted query used by the block.
 
-Apply `config/cf-overlay.public.template.json` to the site's `public.json` configuration and `config/cf-overlay.content.template.json` to its `content.json` configuration. Configure JSON2HTML by posting `config/json2html.template.json` to:
+Create and publish an AEM GraphQL endpoint named `acs`. In GraphiQL, create a persisted query named `press-release-by-path` using `config/press-release-by-path.graphql`, then publish the persisted query and the referenced Content Fragments.
+
+The frontend endpoint is configured in `head.html`:
 
 ```text
-https://json2html.adobeaem.workers.dev/config/ashishmittalcancerorg-svg/eds-demo-github/main
+https://publish-p54452-e359990.adobeaemcloud.com/graphql/execute.json/acs/press-release-by-path
 ```
 
-The JSON2HTML request requires `Authorization: token <admin-api-token>` and `Content-Type: application/json`. Do not commit the token.
+Allow anonymous `GET` requests to `/graphql/execute.json/acs/press-release-by-path*` on AEM Publish. Configure AEM CORS to allow the EDS preview and live origins. The dispatcher already allows and caches `/graphql/execute.json*`.
 
-Preview or publish the Content Fragment before previewing or publishing the composition page. The fragment must be available at `/pressroom-content/<fragment-relative-path>` for the `Press Release Reference` block to load it.
+The composition page displays the last published Content Fragment version. Unpublished Author changes require authenticated Author access and are intentionally not requested by browser code.
 
 ## Production placement
 

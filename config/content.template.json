@@ -3,9 +3,5 @@
     "url": "https://author-p54452-e359990.adobeaemcloud.com/bin/franklin.delivery/ashishmittalcancerorg-svg/EDS-Demo-github/main",
     "type": "markup",
     "suffix": ".html"
-  },
-  "overlay": {
-    "url": "https://json2html.adobeaem.workers.dev/ashishmittalcancerorg-svg/eds-demo-github/main",
-    "type": "markup"
   }
 }

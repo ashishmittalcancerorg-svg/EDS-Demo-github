@@ -1,0 +1,11 @@
+{
+  "paths": {
+    "mappings": [
+      "/content/acs/pressroom/:/",
+      "/content/acs/pressroom/index:/"
+    ],
+    "includes": [
+      "/content/acs/pressroom/"
+    ]
+  }
+}
