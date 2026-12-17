@@ -147,7 +147,8 @@ export default async function decorate(block) {
       throw new Error(`Missing ${GRAPHQL_ENDPOINT_METADATA} metadata`);
     }
 
-    const response = await fetch(`${graphqlEndpoint};path=${encodeURIComponent(fragmentPath)}`, {
+    const encodedFragmentPath = encodeURIComponent(fragmentPath).replace(/%2F/gi, '/');
+    const response = await fetch(`${graphqlEndpoint};path=${encodedFragmentPath}`, {
       headers: { Accept: 'application/json' },
     });
     if (!response.ok) {
