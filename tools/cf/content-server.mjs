@@ -6,7 +6,7 @@ import { extname, resolve } from 'node:path';
 import Mustache from 'mustache';
 
 const root = resolve(import.meta.dirname, '../..');
-const templatePath = resolve(root, 'cf-templates/press-release.html');
+const templatePath = resolve(root, 'cf-templates/press-release-page.html');
 const fixturePath = process.env.PRESS_RELEASE_CF_JSON
   ? resolve(process.env.PRESS_RELEASE_CF_JSON)
   : resolve(root, 'fixtures/press-release.sample.json');
