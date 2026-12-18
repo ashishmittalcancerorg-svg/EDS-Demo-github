@@ -2,9 +2,8 @@ import { getMetadata } from '../../scripts/aem.js';
 
 const GRAPHQL_ENDPOINT_METADATA = 'press-release-list-graphql-endpoint';
 const PAGE_SIZE = 6;
-const ALL_YEARS_START = '1900-01-01T00:00:00.000Z';
-const ALL_YEARS_END = '2100-01-01T00:00:00.000Z';
-const EARLIEST_FILTER_YEAR = 2010;
+
+let listingInstance = 0;
 
 function getFieldValue(block, propertyName, rowIndex) {
   const field = block.querySelector(`[data-aue-prop="${propertyName}"]`);
@@ -28,6 +27,11 @@ function formatDate(value) {
     day: 'numeric',
     timeZone: 'UTC',
   }).format(date);
+}
+
+function getReleaseYear(release) {
+  const year = Number.parseInt(String(release.publishDate).slice(0, 4), 10);
+  return Number.isInteger(year) ? year : null;
 }
 
 function getReleaseUrl(fragmentPath, basePath) {
@@ -91,16 +95,17 @@ function createCard(release, basePath) {
   return article;
 }
 
-function createYearFilter() {
+function createYearFilter(items) {
+  listingInstance += 1;
   const wrapper = document.createElement('div');
   wrapper.className = 'press-release-listing-filter';
 
   const label = document.createElement('label');
-  label.htmlFor = 'press-release-year';
+  label.htmlFor = `press-release-year-${listingInstance}`;
   label.textContent = 'Filter by year';
 
   const select = document.createElement('select');
-  select.id = 'press-release-year';
+  select.id = label.htmlFor;
   select.name = 'press-release-year';
 
   const allYears = document.createElement('option');
@@ -108,51 +113,21 @@ function createYearFilter() {
   allYears.textContent = 'All years';
   select.append(allYears);
 
-  const currentYear = new Date().getUTCFullYear();
-  for (let year = currentYear; year >= EARLIEST_FILTER_YEAR; year -= 1) {
+  const years = [...new Set(items.map(getReleaseYear).filter(Boolean))]
+    .sort((first, second) => second - first);
+  years.forEach((year) => {
     const option = document.createElement('option');
     option.value = String(year);
     option.textContent = String(year);
     select.append(option);
-  }
+  });
 
   wrapper.append(label, select);
   return { wrapper, select };
 }
 
-function getDateRange(year) {
-  if (!year) {
-    return { startDate: ALL_YEARS_START, endDate: ALL_YEARS_END };
-  }
-
-  const numericYear = Number(year);
-  return {
-    startDate: `${numericYear}-01-01T00:00:00.000Z`,
-    endDate: `${numericYear + 1}-01-01T00:00:00.000Z`,
-  };
-}
-
-function encodePersistedQueryValue(value) {
-  return encodeURI(String(value))
-    .replace(/;/g, '%3B')
-    .replace(/=/g, '%3D');
-}
-
-function buildQueryUrl(endpoint, variables) {
-  const parameters = Object.entries(variables)
-    .map(([name, value]) => `${name}=${encodePersistedQueryValue(value)}`)
-    .join(';');
-  return `${endpoint};${parameters}`;
-}
-
-async function fetchReleases(endpoint, offset, year) {
-  const { startDate, endDate } = getDateRange(year);
-  const response = await fetch(buildQueryUrl(endpoint, {
-    offset,
-    limit: PAGE_SIZE + 1,
-    startDate,
-    endDate,
-  }), {
+async function fetchReleases(endpoint) {
+  const response = await fetch(endpoint, {
     headers: { Accept: 'application/json' },
   });
 
@@ -165,7 +140,9 @@ async function fetchReleases(endpoint, offset, year) {
     throw new Error(payload.errors.map(({ message }) => message).join('; '));
   }
 
-  return payload.data?.pressReleaseList?.items || [];
+  return (payload.data?.pressReleaseList?.items || [])
+    .filter((release) => release.title)
+    .sort((first, second) => new Date(second.publishDate) - new Date(first.publishDate));
 }
 
 function showError(status, error) {
@@ -180,78 +157,70 @@ export default async function decorate(block) {
   const basePath = normalizeBasePath(getFieldValue(block, 'detailPageBasePath', 1));
   const endpoint = getMetadata(GRAPHQL_ENDPOINT_METADATA);
 
-  const heading = document.createElement('h2');
-  heading.textContent = headingText;
-
-  const { wrapper: filter, select } = createYearFilter();
-  const header = document.createElement('div');
-  header.className = 'press-release-listing-header';
-  header.append(heading, filter);
-
-  const grid = document.createElement('div');
-  grid.className = 'press-release-listing-grid';
-
-  const status = document.createElement('p');
-  status.className = 'press-release-listing-status';
-  status.setAttribute('aria-live', 'polite');
-
-  const loadMore = document.createElement('button');
-  loadMore.className = 'button primary press-release-listing-load-more';
-  loadMore.type = 'button';
-  loadMore.textContent = 'Load more';
-  loadMore.hidden = true;
-
-  const controls = document.createElement('div');
-  controls.className = 'press-release-listing-controls';
-  controls.append(loadMore);
-
-  block.replaceChildren(header, grid, status, controls);
-
   if (!endpoint) {
+    const status = document.createElement('p');
+    block.replaceChildren(status);
     showError(status, new Error(`Missing ${GRAPHQL_ENDPOINT_METADATA} metadata`));
     return;
   }
 
-  let offset = 0;
-  let loading = false;
+  block.setAttribute('aria-busy', 'true');
+  try {
+    const releases = await fetchReleases(endpoint);
+    const heading = document.createElement('h2');
+    heading.textContent = headingText;
 
-  async function load(reset = false) {
-    if (loading) return;
-    loading = true;
-    block.setAttribute('aria-busy', 'true');
-    select.disabled = true;
-    loadMore.disabled = true;
+    const { wrapper: filter, select } = createYearFilter(releases);
+    const header = document.createElement('div');
+    header.className = 'press-release-listing-header';
+    header.append(heading, filter);
+
+    const grid = document.createElement('div');
+    grid.className = 'press-release-listing-grid';
+
+    const status = document.createElement('p');
     status.className = 'press-release-listing-status';
-    status.textContent = reset ? 'Loading press releases…' : 'Loading more press releases…';
+    status.setAttribute('aria-live', 'polite');
 
-    if (reset) {
-      offset = 0;
-      grid.replaceChildren();
-      loadMore.hidden = true;
-    }
+    const loadMore = document.createElement('button');
+    loadMore.className = 'button primary press-release-listing-load-more';
+    loadMore.type = 'button';
+    loadMore.textContent = 'Load more';
 
-    try {
-      const releases = await fetchReleases(endpoint, offset, select.value);
-      const visibleReleases = releases.slice(0, PAGE_SIZE);
-      const cards = visibleReleases.map((release) => createCard(release, basePath));
-      grid.append(...cards);
-      offset += visibleReleases.length;
-      loadMore.hidden = releases.length <= PAGE_SIZE;
-      status.textContent = grid.children.length
-        ? ''
+    const controls = document.createElement('div');
+    controls.className = 'press-release-listing-controls';
+    controls.append(loadMore);
+
+    block.replaceChildren(header, grid, status, controls);
+
+    let visibleCount = PAGE_SIZE;
+    const render = () => {
+      const selectedYear = Number.parseInt(select.value, 10);
+      const filtered = select.value
+        ? releases.filter((release) => getReleaseYear(release) === selectedYear)
+        : releases;
+      const visible = filtered.slice(0, visibleCount);
+      grid.replaceChildren(...visible.map((release) => createCard(release, basePath)));
+      loadMore.hidden = visible.length >= filtered.length;
+      status.textContent = filtered.length
+        ? `Showing ${visible.length} of ${filtered.length} press releases.`
         : 'No press releases were found for the selected year.';
-    } catch (error) {
-      showError(status, error);
-      loadMore.hidden = true;
-    } finally {
-      loading = false;
-      block.removeAttribute('aria-busy');
-      select.disabled = false;
-      loadMore.disabled = false;
-    }
-  }
+    };
 
-  select.addEventListener('change', () => load(true));
-  loadMore.addEventListener('click', () => load());
-  await load(true);
+    select.addEventListener('change', () => {
+      visibleCount = PAGE_SIZE;
+      render();
+    });
+    loadMore.addEventListener('click', () => {
+      visibleCount += PAGE_SIZE;
+      render();
+    });
+    render();
+  } catch (error) {
+    const status = document.createElement('p');
+    block.replaceChildren(status);
+    showError(status, error);
+  } finally {
+    block.removeAttribute('aria-busy');
+  }
 }

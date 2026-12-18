@@ -84,12 +84,14 @@ The frontend endpoints are configured in `head.html`:
 
 ```text
 https://publish-p54452-e359990.adobeaemcloud.com/graphql/execute.json/global/press-release-by-path
-https://publish-p54452.adobeaemcloud.com/graphql/execute.json/global/pressreleases-list
+https://publish-p54452-e359990.adobeaemcloud.com/graphql/execute.json/global/pressreleases-list
 ```
 
 Allow anonymous `GET` requests to `/graphql/execute.json/global/press-release-*` on AEM Publish. Configure AEM CORS to allow the EDS preview and live origins. The dispatcher already allows `/graphql/execute.json*`.
 
 For the Pressroom landing page, create `/content/acs/pressroom/press-releases` in Universal Editor. Add a Section and then a Press Release Listing block. Configure its heading and use `/` as the detail page base path when detail pages are mapped to the public root.
+
+The current listing endpoint returns all published releases in one response. The block sorts them by publication date, applies the year filter, and displays additional results in six-item increments in the browser.
 
 The composition page displays the last published Content Fragment version. Unpublished Author changes require authenticated Author access and are intentionally not requested by browser code.
 
