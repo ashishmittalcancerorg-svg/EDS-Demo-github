@@ -1,4 +1,6 @@
 import { getMetadata, loadScript } from '../../scripts/aem.js';
+// eslint-disable-next-line import/no-cycle
+import { moveInstrumentation } from '../../scripts/scripts.js';
 
 const CONTENT_FRAGMENT_ROOT = '/content/dam/acs/pressroom/';
 const GRAPHQL_ENDPOINT_METADATA = 'press-release-graphql-endpoint';
@@ -98,6 +100,9 @@ async function renderRelease(block, release, graphqlEndpoint) {
   heading.textContent = release.title;
   hero.append(heading);
   if (subtitle) hero.append(createRichText('press-release-hero-subtitle', subtitle));
+
+  const fragmentField = block.querySelector('[data-aue-prop="fragmentPath"]');
+  if (fragmentField) moveInstrumentation(fragmentField, hero);
 
   const content = [hero];
   if (release.summary?.plaintext) {
