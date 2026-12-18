@@ -1,0 +1,140 @@
+.press-release-listing {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.press-release-listing-header {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  margin-bottom: 32px;
+}
+
+.press-release-listing-header h2 {
+  margin: 0;
+}
+
+.press-release-listing-filter {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.press-release-listing-filter label {
+  font-size: var(--body-font-size-xs);
+  font-weight: 600;
+}
+
+.press-release-listing-filter select {
+  min-width: 180px;
+  min-height: 48px;
+  border: 1px solid var(--dark-color);
+  border-radius: 4px;
+  padding: 8px 40px 8px 12px;
+  background-color: var(--background-color);
+  color: var(--text-color);
+}
+
+.press-release-listing-filter select:focus-visible,
+.press-release-listing-load-more:focus-visible {
+  outline: 3px solid var(--link-color);
+  outline-offset: 3px;
+}
+
+.press-release-listing-grid {
+  display: grid;
+  gap: 24px;
+}
+
+.press-release-listing-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--light-color);
+  border-radius: 8px;
+  background: var(--background-color);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 10%);
+}
+
+.press-release-listing-card-image {
+  display: block;
+  overflow: hidden;
+}
+
+.press-release-listing-card-image img {
+  display: block;
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+  transition: transform 200ms ease;
+}
+
+.press-release-listing-card-image:hover img {
+  transform: scale(1.02);
+}
+
+.press-release-listing-card-image:focus-visible {
+  outline: 3px solid var(--link-color);
+  outline-offset: -3px;
+}
+
+.press-release-listing-card-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 24px;
+}
+
+.press-release-listing-card-content h3 {
+  margin: 8px 0 12px;
+  font-size: var(--heading-font-size-s);
+}
+
+.press-release-listing-card-date {
+  margin: 0;
+  color: var(--dark-color);
+  font-size: var(--body-font-size-xs);
+  font-weight: 600;
+}
+
+.press-release-listing-card-summary {
+  margin: 0;
+  font-size: var(--body-font-size-s);
+}
+
+.press-release-listing-controls {
+  display: flex;
+  justify-content: center;
+  margin-top: 32px;
+}
+
+.press-release-listing-status {
+  min-height: 24px;
+  margin: 24px 0 0;
+  text-align: center;
+}
+
+.press-release-listing-status.is-error {
+  border-left: 6px solid #b50909;
+  padding: 16px;
+  background: #fff4f4;
+  text-align: left;
+}
+
+@media (width >= 600px) {
+  .press-release-listing-header {
+    align-items: flex-end;
+    flex-direction: row;
+    justify-content: space-between;
+  }
+
+  .press-release-listing-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (width >= 900px) {
+  .press-release-listing-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

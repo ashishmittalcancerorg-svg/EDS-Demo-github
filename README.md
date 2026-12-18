@@ -75,17 +75,21 @@ The local content server reads the JSON as Content Fragment data and applies `cf
 
 - `config/public.template.json` maps AEM Sites pages to the public root.
 - `config/content.template.json` configures the AEM content source.
-- `config/press-release-by-path.graphql` defines the persisted query used by the block.
+- `config/press-release-by-path.graphql` defines the detail-page persisted query.
+- `config/press-release-list.graphql` defines the landing-page listing query.
 
-Create and publish an AEM GraphQL endpoint named `acs`. In GraphiQL, create a persisted query named `press-release-by-path` using `config/press-release-by-path.graphql`, then publish the persisted query and the referenced Content Fragments.
+Use the existing `global` GraphQL endpoint. In GraphiQL, create persisted queries named `press-release-by-path` and `pressreleases-list` using the matching files under `config`, then publish both queries and the referenced Content Fragments.
 
-The frontend endpoint is configured in `head.html`:
+The frontend endpoints are configured in `head.html`:
 
 ```text
-https://publish-p54452-e359990.adobeaemcloud.com/graphql/execute.json/acs/press-release-by-path
+https://publish-p54452-e359990.adobeaemcloud.com/graphql/execute.json/global/press-release-by-path
+https://publish-p54452.adobeaemcloud.com/graphql/execute.json/global/pressreleases-list
 ```
 
-Allow anonymous `GET` requests to `/graphql/execute.json/acs/press-release-by-path*` on AEM Publish. Configure AEM CORS to allow the EDS preview and live origins. The dispatcher already allows and caches `/graphql/execute.json*`.
+Allow anonymous `GET` requests to `/graphql/execute.json/global/press-release-*` on AEM Publish. Configure AEM CORS to allow the EDS preview and live origins. The dispatcher already allows `/graphql/execute.json*`.
+
+For the Pressroom landing page, create `/content/acs/pressroom/press-releases` in Universal Editor. Add a Section and then a Press Release Listing block. Configure its heading and use `/` as the detail page base path when detail pages are mapped to the public root.
 
 The composition page displays the last published Content Fragment version. Unpublished Author changes require authenticated Author access and are intentionally not requested by browser code.
 

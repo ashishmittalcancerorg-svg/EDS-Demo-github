@@ -38,6 +38,24 @@
     ]
   },
   {
+    "id": "press-release-listing",
+    "fields": [
+      {
+        "component": "text-input",
+        "name": "heading",
+        "label": "Heading",
+        "valueType": "string"
+      },
+      {
+        "component": "text-input",
+        "name": "detailPageBasePath",
+        "label": "Detail page base path",
+        "description": "Root-relative path containing the press release detail pages, for example /.",
+        "valueType": "string"
+      }
+    ]
+  },
+  {
     "id": "press-release-reference",
     "fields": [
       {

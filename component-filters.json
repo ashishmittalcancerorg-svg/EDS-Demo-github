@@ -8,7 +8,8 @@
   {
     "id": "section",
     "components": [
-      "press-release-reference"
+      "press-release-reference",
+      "press-release-listing"
     ]
   }
 ]

@@ -1,0 +1,41 @@
+query PressReleaseList(
+  $offset: Int!
+  $limit: Int!
+  $startDate: Calendar!
+  $endDate: Calendar!
+) {
+  pressReleaseList(
+    offset: $offset
+    limit: $limit
+    sort: "publishDate DESC"
+    filter: {
+      publishDate: {
+        _expressions: [
+          {
+            value: $startDate
+            _operator: AT_OR_AFTER
+          }
+          {
+            value: $endDate
+            _operator: BEFORE
+          }
+        ]
+      }
+    }
+  ) {
+    items {
+      _path
+      title
+      publishDate
+      summary {
+        plaintext
+      }
+      heroImage {
+        _path
+        _publishUrl
+        width
+        height
+      }
+    }
+  }
+}
